@@ -1,0 +1,38 @@
+name: Construir station_profile
+
+# Se lanza a mano: Actions -> "Construir station_profile" -> Run workflow
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar pandas
+        run: pip install pandas
+
+      - name: Calcular perfil
+        run: python build_station_profile.py
+
+      - name: Guardar station_profile.csv en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add station_profile.csv
+          git diff --cached --quiet || git commit -m "station_profile.csv actualizado"
+          git push
+
+      # Tambien como descarga suelta (Actions -> la ejecucion -> Artifacts)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: station_profile
+          path: station_profile.csv
